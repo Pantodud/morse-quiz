@@ -25,7 +25,7 @@ window.GitHubSync = {
             repo: repo,
             branch: localStorage.getItem("gh_branch") || "main",
             token: localStorage.getItem("gh_token"),
-            path: "spanish_dict.csv",
+            path: "morse_dict.csv",
             apiBase: "https://" + host + "/repos/" + owner + "/" + repo
         };
     },
@@ -51,7 +51,7 @@ window.GitHubSync = {
                 if (cfg.token) headers["Authorization"] = "Bearer " + cfg.token;
                 res = await fetch(url, { headers, cache: "no-store" });
             } else {
-                res = await fetch("spanish_dict.csv?v=" + Date.now(), { cache: "no-store" });
+                res = await fetch("morse_dict.csv?v=" + Date.now(), { cache: "no-store" });
             }
             if (!res || !res.ok) return null;
             const buffer = await res.arrayBuffer();
@@ -65,13 +65,13 @@ window.GitHubSync = {
     SyncOnStartup: async function() {
         const csvText = await this.pullCSV();
         if (!csvText) return;
-        localStorage.setItem("cached_spanish_csv", csvText);
+        localStorage.setItem("cached_morse_csv", csvText);
         try {
             if (typeof QB !== "undefined" && QB.vfs) {
                 const vfs = QB.vfs();
                 const root = vfs.rootDirectory();
-                let file = vfs.getNode("/spanish_dict.csv", root);
-                if (!file) file = vfs.createFile("spanish_dict.csv", root);
+                let file = vfs.getNode("/morse_dict.csv", root);
+                if (!file) file = vfs.createFile("morse_dict.csv", root);
                 vfs.writeText(file, csvText);
             }
         } catch (e) {
@@ -80,10 +80,10 @@ window.GitHubSync = {
     },
 
     getCachedCSV: function() {
-        return localStorage.getItem("cached_spanish_csv") || "";
+        return localStorage.getItem("cached_morse_csv") || "";
     },
 
-    PushCSV: async function(spanish, english) {
+    PushCSV: async function(morse, english) {
         const cfg = this.getConfig();
         if (!cfg.owner || !cfg.repo || !cfg.token) {
             alert("GitHub Sync not configured yet. Tap the purple GITHUB button first.");
@@ -98,10 +98,10 @@ window.GitHubSync = {
 
         try {
             let currentText = await this.pullCSV();
-            if (!currentText) currentText = this.getCachedCSV() || '"Spanish","English"\n';
-            const safeSpan = spanish.normalize("NFC").replace(/"/g, '""');
+            if (!currentText) currentText = this.getCachedCSV() || '"Morse","English"\n';
+            const safeMorse = morse.normalize("NFC").replace(/"/g, '""');
             const safeEng = english.normalize("NFC").replace(/"/g, '""');
-            const updatedText = currentText.trimEnd() + '\n"' + safeSpan + '","' + safeEng + '"\n';
+            const updatedText = currentText.trimEnd() + '\n"' + safeMorse + '","' + safeEng + '"\n';
 
             const refRes = await fetch(cfg.apiBase + "/git/ref/heads/" + encodeURIComponent(cfg.branch), { headers });
             if (!refRes.ok) throw new Error("Branch lookup failed (" + refRes.status + "): Check username, repo, branch, or token.");
@@ -142,7 +142,7 @@ window.GitHubSync = {
                 method: "POST",
                 headers,
                 body: JSON.stringify({
-                    message: "Add term: " + safeSpan,
+                    message: "Add term: " + safeMorse,
                     tree: treeData.sha,
                     parents: [latestCommitSha]
                 })
@@ -156,11 +156,10 @@ window.GitHubSync = {
             });
             if (!patchRes.ok) throw new Error("Branch update failed (" + patchRes.status + ")");
 
-            localStorage.setItem("cached_spanish_csv", updatedText);
-            alert("Synced to GitHub: " + safeSpan + " -> " + safeEng);
+            localStorage.setItem("cached_morse_csv", updatedText);
+            alert("Synced to GitHub: " + safeMorse + " -> " + safeEng);
         } catch (err) {
             alert("GitHub Sync Error: " + err.message);
             console.error("GitHub push failed:", err);
         }
     }
-};
