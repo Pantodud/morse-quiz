@@ -1,6 +1,6 @@
 async function __qbjs_run() {
 /* global constants: */ const CSV_FILE  =   "morse_dict.csv"; const STATS_FILE  =   "study_stats.csv"; const MAX_ENTRIES  =    50000; const MAX_SEARCH_RESULTS  =    200; const MAX_BTNS  =    95; const LIST_ROWS  =    2; 
-/* shared variables: */ var dict = QB.initArray([0], {morse:'',english:'',weight:0,missed:0}); var dictCount = 0; var filteredIdx = QB.initArray([0], 0); var filteredCount = 0; var totalMatches = 0; var btns = QB.initArray([0], {x:0,y:0,w:0,h:0,label:'',action:'',param:''}); var btnCount = 0; var appMode = 0; var searchQuery = ''; var scrollOffset = 0; var selectedEntry = 0; var statusMsg = ''; var statusIsError = 0; var quizDirection = 0; var missedOnlyMode = 0; var quizQuestionIdx = 0; var lastQuestionIdx = 0; var quizChoices = QB.initArray([0], 0); var quizCorrectSlot = 0; var quizPickedSlot = 0; var quizScore = 0; var quizTotal = 0; var spellInput = ''; var spellShiftOn = 0; var spellChecked = 0; var spellWasCorrect = 0; var spellHintsUsed = 0; var addMorse = ''; var addEnglish = ''; var addActiveField = 0; var gameActive = 0; var gameOver = 0; var gameScore = 0; var gameLives = 0; var gameWave = 0; var gameWordIdx = 0; var gameInput = ''; var planeX = 0; var planeDir = 0; var bombActive = 0; var bombX = 0; var bombY = 0; var bombDropX = 0; var bombSpeed = 0; var boomTimer = 0; var boomX = 0; var boomY = 0; var boomSuccess = 0; 
+/* shared variables: */ var dict = QB.initArray([0], {morse:'',english:'',weight:0,missed:0}); var dictCount = 0; var filteredIdx = QB.initArray([0], 0); var filteredCount = 0; var totalMatches = 0; var btns = QB.initArray([0], {x:0,y:0,w:0,h:0,label:'',action:'',param:''}); var btnCount = 0; var appMode = 0; var searchQuery = ''; var scrollOffset = 0; var selectedEntry = 0; var statusMsg = ''; var statusIsError = 0; var quizDirection = 0; var missedOnlyMode = 0; var quizQuestionIdx = 0; var lastQuestionIdx = 0; var quizChoices = QB.initArray([0], 0); var quizCorrectSlot = 0; var quizPickedSlot = 0; var quizScore = 0; var quizTotal = 0; var spellInput = ''; var spellShiftOn = 0; var spellChecked = 0; var spellWasCorrect = 0; var spellHintsUsed = 0; var addMorse = ''; var addEnglish = ''; var addActiveField = 0; var gameActive = 0; var gameOver = 0; var gamePaused = 0; var gameScore = 0; var gameLives = 0; var gameWave = 0; var gameWordIdx = 0; var gameInput = ''; var planeX = 0; var planeDir = 0; var bombActive = 0; var bombX = 0; var bombY = 0; var bombDropX = 0; var bombSpeed = 0; var boomTimer = 0; var boomX = 0; var boomY = 0; var boomSuccess = 0; 
 /* static method variables: */ 
 async function main() {
 QB.start(); QB.setTypeMap({ GXPOSITION:[{ name: 'x', type: 'LONG' }, { name: 'y', type: 'LONG' }], GXDEVICEINPUT:[{ name: 'deviceId', type: 'INTEGER' }, { name: 'deviceType', type: 'INTEGER' }, { name: 'inputType', type: 'INTEGER' }, { name: 'inputId', type: 'INTEGER' }, { name: 'inputValue', type: 'INTEGER' }], FETCHRESPONSE:[{ name: 'ok', type: 'INTEGER' }, { name: 'status', type: 'INTEGER' }, { name: 'statusText', type: 'STRING' }, { name: 'text', type: 'STRING' }], DICTENTRY:[{ name: 'morse', type: 'STRING' }, { name: 'english', type: 'STRING' }, { name: 'weight', type: 'INTEGER' }, { name: 'missed', type: 'INTEGER' }], UIBTN:[{ name: 'x', type: 'INTEGER' }, { name: 'y', type: 'INTEGER' }, { name: 'w', type: 'INTEGER' }, { name: 'h', type: 'INTEGER' }, { name: 'label', type: 'STRING' }, { name: 'action', type: 'STRING' }, { name: 'param', type: 'STRING' }]});
@@ -44,6 +44,7 @@ QB.setDataLabel('STARTERDICTDATA',  0);
    addActiveField = 0;  /* INTEGER */ 
    gameActive = 0;  /* INTEGER */ 
    gameOver = 0;  /* INTEGER */ 
+   gamePaused = 0;  /* INTEGER */ 
    gameScore = 0;  /* LONG */ 
    gameLives = 0;  /* INTEGER */ 
    gameWave = 0;  /* INTEGER */ 
@@ -146,6 +147,9 @@ if (QB.halted()) { return; };
    var i = 0;  /* LONG */ 
    ___v7288614: { var ___v5364588 =  act; 
       if (___v5364588 == "MODE_DICT") {___v6161923: { 
+      if ( appMode ==   5 &  gameOver ==   0) {
+         gamePaused = Math.round(  1 );
+      }
       appMode = Math.round(  1 );
       statusIsError = Math.round(  0 );
       statusMsg = "Type to filter entries.";
@@ -154,6 +158,9 @@ if (QB.halted()) { return; };
          statusIsError = Math.round(  1 );
          statusMsg = "Need 4+ entries for Multiple-Choice Quiz.";
       } else {
+         if ( appMode ==   5 &  gameOver ==   0) {
+            gamePaused = Math.round(  1 );
+         }
          appMode = Math.round(  2 );
          statusIsError = Math.round(  0 );
          if ( quizQuestionIdx ==   0) {
@@ -162,6 +169,9 @@ if (QB.halted()) { return; };
          statusMsg = "Tap the matching translation.";
       }
       } } else if (___v5364588 == "MODE_SPELL") {___v4082566: { 
+      if ( appMode ==   5 &  gameOver ==   0) {
+         gamePaused = Math.round(  1 );
+      }
       appMode = Math.round(  3 );
       statusIsError = Math.round(  0 );
       if ( quizQuestionIdx ==   0) {
@@ -169,6 +179,9 @@ if (QB.halted()) { return; };
       }
       statusMsg = "Type translation or tap HINT.";
       } } else if (___v5364588 == "MODE_ADD") {___v9476965: { 
+      if ( appMode ==   5 &  gameOver ==   0) {
+         gamePaused = Math.round(  1 );
+      }
       appMode = Math.round(  4 );
       statusIsError = Math.round(  0 );
       statusMsg = "Add MORSE top, ENG term below. SYNC entry.";
@@ -183,13 +196,29 @@ if (QB.halted()) { return; };
       } } else if (___v5364588 == "TOGGLE_GAME") {___v4271988: { 
       if ( dictCount < 1) {
          statusIsError = Math.round(  1 );
-         statusMsg = "Need at least 1 dictionary entry for Game.";
+         statusMsg = "Need > 0 entries for Game.";
       } else {
          appMode = Math.round(  5 );
-         await sub_StartNewGame();
+         if ( gameActive ==   1 &  gameOver ==   0) {
+            gamePaused = Math.round(  1 );
+            statusIsError = Math.round(  0 );
+            statusMsg = "PAUSED. Tap PAUSE to resume.";
+         } else {
+            await sub_StartNewGame();
+         }
       }
-      } } else if (___v5364588 == "GAME_KEY") {___v4633799: { 
+      } } else if (___v5364588 == "GAME_PAUSE") {___v4633799: { 
       if ( appMode ==   5 &  gameOver ==   0) {
+         gamePaused = Math.round(  1 -  gamePaused );
+         statusIsError = Math.round(  0 );
+         if ( gamePaused ==   1) {
+            statusMsg = "GAME PAUSED. Tap PAUSE to resume.";
+         } else {
+            statusMsg = "Game resumed!";
+         }
+      }
+      } } else if (___v5364588 == "GAME_KEY") {___v6924219: { 
+      if ( appMode ==   5 &  gameOver ==   0 &  gamePaused ==   0) {
          if ( param ==  "BKSP" ) {
             if ((QB.func_Len(  gameInput))  > 0) {
                gameInput = (QB.func_Left(  gameInput,   (QB.func_Len(  gameInput))  -  1));
@@ -201,28 +230,28 @@ if (QB.halted()) { return; };
          }
          await sub_CheckGameDetonation();
       }
-      } } else if (___v5364588 == "GAME_COMMIT") {___v6924219: { 
-      if ( appMode ==   5 &  gameOver ==   0) {
+      } } else if (___v5364588 == "GAME_COMMIT") {___v6800396: { 
+      if ( appMode ==   5 &  gameOver ==   0 &  gamePaused ==   0) {
          await sub_CommitGameInput();
       }
-      } } else if (___v5364588 == "GAME_RESTART") {___v6800396: { 
+      } } else if (___v5364588 == "GAME_RESTART") {___v6304556: { 
       if ( appMode ==   5) {
          await sub_StartNewGame();
       }
-      } } else if (___v5364588 == "SCROLL_UP") {___v6304556: { 
+      } } else if (___v5364588 == "SCROLL_UP") {___v2269004: { 
       if ( scrollOffset > 0) {
          scrollOffset = Math.round(  scrollOffset -  1 );
       }
-      } } else if (___v5364588 == "SCROLL_DOWN") {___v2269004: { 
+      } } else if (___v5364588 == "SCROLL_DOWN") {___v5319874: { 
       if ( scrollOffset +  LIST_ROWS < filteredCount) {
          scrollOffset = Math.round(  scrollOffset +  1 );
       }
-      } } else if (___v5364588 == "TOGGLE_DIR") {___v5319874: { 
+      } } else if (___v5364588 == "TOGGLE_DIR") {___v209622: { 
       quizDirection = Math.round(  3 -  quizDirection );
       quizScore = Math.round(  0 );
       quizTotal = Math.round(  0 );
       await sub_SetupNewQuizQuestion();
-      } } else if (___v5364588 == "TOGGLE_POOL") {___v209622: { 
+      } } else if (___v5364588 == "TOGGLE_POOL") {___v2788304: { 
       if ( missedOnlyMode ==   0) {
          mCount = Math.round( await func_CountMissedWords() );
          if ( mCount ==   0) {
@@ -245,8 +274,8 @@ if (QB.halted()) { return; };
             await sub_SetupNewQuizQuestion();
          }
       }
-      } } else if (___v5364588 == "RESET_STATS") {___v2788304: { 
-      var ___v1979270 = 0; ___l5183483: for ( i=  1; (1 > 0) ? ( i <=  dictCount) : ( i >=  dictCount);  i+=1) { if (QB.halted()) { return; } ___v1979270++;   if (___v1979270 % 100 == 0) { await QB.autoLimit(); }
+      } } else if (___v5364588 == "RESET_STATS") {___v5183483: { 
+      var ___v6522939 = 0; ___l1979270: for ( i=  1; (1 > 0) ? ( i <=  dictCount) : ( i >=  dictCount);  i+=1) { if (QB.halted()) { return; } ___v6522939++;   if (___v6522939 % 100 == 0) { await QB.autoLimit(); }
          QB.arrayValue(dict, [ i]).value .weight = Math.round(  3 );
          QB.arrayValue(dict, [ i]).value .missed = Math.round(  0 );
       } 
@@ -257,7 +286,7 @@ if (QB.halted()) { return; };
       await sub_SetupNewQuizQuestion();
       statusIsError = Math.round(  0 );
       statusMsg = "Spaced-repetition stats reset.";
-      } } else if (___v5364588 == "QUIZ_CHOICE") {___v6522939: { 
+      } } else if (___v5364588 == "QUIZ_CHOICE") {___v7473842: { 
       if ( quizPickedSlot ==   0) {
          slot = Math.round( (QB.func_Val(  param)) );
          quizPickedSlot = Math.round(  slot );
@@ -273,9 +302,9 @@ if (QB.halted()) { return; };
             statusMsg = "INCORRECT. See Missed Queue.";
          }
       }
-      } } else if (___v5364588 == "NEXT_Q") {___v7473842: { 
+      } } else if (___v5364588 == "NEXT_Q") {___v2750404: { 
       await sub_AdvanceAfterQuestion();
-      } } else if (___v5364588 == "VK_CHAR") {___v2750404: { 
+      } } else if (___v5364588 == "VK_CHAR") {___v6907899: { 
       ch =  param;
       if ( spellShiftOn ==   1) {
          ch = (await func_ToMorseUpper(  ch));
@@ -295,7 +324,7 @@ if (QB.halted()) { return; };
       if ( spellShiftOn ==   1) {
          spellShiftOn = Math.round(  0 );
       }
-      } } else if (___v5364588 == "VK_BKSP") {___v6907899: { 
+      } } else if (___v5364588 == "VK_BKSP") {___v1348867: { 
       if ( appMode ==   1 & (QB.func_Len(  searchQuery))  > 0) {
          searchQuery = (QB.func_Left(  searchQuery,   (QB.func_Len(  searchQuery))  -  1));
          await sub_ApplySearchFilter();
@@ -308,7 +337,7 @@ if (QB.halted()) { return; };
             addEnglish = (QB.func_Left(  addEnglish,   (QB.func_Len(  addEnglish))  -  1));
          }
       }
-      } } else if (___v5364588 == "VK_CLEAR") {___v1348867: { 
+      } } else if (___v5364588 == "VK_CLEAR") {___v6660608: { 
       if ( appMode ==   1) {
          searchQuery = "";
          await sub_ApplySearchFilter();
@@ -319,9 +348,9 @@ if (QB.halted()) { return; };
          addEnglish = "";
          addActiveField = Math.round(  1 );
       }
-      } } else if (___v5364588 == "VK_SHIFT") {___v6660608: { 
+      } } else if (___v5364588 == "VK_SHIFT") {___v6696454: { 
       spellShiftOn = Math.round(  1 -  spellShiftOn );
-      } } else if (___v5364588 == "VK_SPACE") {___v6696454: { 
+      } } else if (___v5364588 == "VK_SPACE") {___v3050709: { 
       if ( appMode ==   1) {
          searchQuery =  searchQuery + " ";
          await sub_ApplySearchFilter();
@@ -334,9 +363,9 @@ if (QB.halted()) { return; };
             addEnglish =  addEnglish + " ";
          }
       }
-      } } else if (___v5364588 == "VK_SWITCH") {___v3050709: { 
+      } } else if (___v5364588 == "VK_SWITCH") {___v1477568: { 
       addActiveField = Math.round(  3 -  addActiveField );
-      } } else if (___v5364588 == "VK_HINT") {___v1477568: { 
+      } } else if (___v5364588 == "VK_HINT") {___v3103119: { 
       if ( appMode ==   5) {
          if ( gameOver ==   0) {
             await sub_ShowGameHint();
@@ -344,13 +373,13 @@ if (QB.halted()) { return; };
       } else if ( spellChecked ==   0) {
          await sub_ShowSpellingHint();
       }
-      } } else if (___v5364588 == "VK_SUBMIT") {___v3103119: { 
+      } } else if (___v5364588 == "VK_SUBMIT") {___v9383081: { 
       if ( spellChecked ==   0) {
          await sub_GradeSpellingAnswer();
       } else {
          await sub_AdvanceAfterQuestion();
       }
-      } } else if (___v5364588 == "SAVE_NEW_WORD") {___v9383081: { 
+      } } else if (___v5364588 == "SAVE_NEW_WORD") {___v1448348: { 
       await sub_SaveNewDictionaryEntry();
     }  } } 
 }
@@ -402,7 +431,7 @@ if (QB.halted()) { return; };
    }
    if ( spellHintsUsed < targetLen) {
       spellHintsUsed = Math.round(  spellHintsUsed +  1 );
-      var ___v9412093 = 0; ___l1448348: while ( spellHintsUsed < targetLen & (QB.func_Mid(  targetAns,    spellHintsUsed,    1))  ==  " ") { if (QB.halted()) { return; }___v9412093++;   if (___v9412093 % 100 == 0) { await QB.autoLimit(); }
+      var ___v2417220 = 0; ___l9412093: while ( spellHintsUsed < targetLen & (QB.func_Mid(  targetAns,    spellHintsUsed,    1))  ==  " ") { if (QB.halted()) { return; }___v2417220++;   if (___v2417220 % 100 == 0) { await QB.autoLimit(); }
          spellHintsUsed = Math.round(  spellHintsUsed +  1 );
       }
    }
@@ -410,7 +439,7 @@ if (QB.halted()) { return; };
       spellInput = (QB.func_Left(  targetAns,    1));
    }
    masked = "";
-   var ___v4587751 = 0; ___l2417220: for ( i=  1; (1 > 0) ? ( i <=  targetLen) : ( i >=  targetLen);  i+=1) { if (QB.halted()) { return; } ___v4587751++;   if (___v4587751 % 100 == 0) { await QB.autoLimit(); }
+   var ___v8893418 = 0; ___l4587751: for ( i=  1; (1 > 0) ? ( i <=  targetLen) : ( i >=  targetLen);  i+=1) { if (QB.halted()) { return; } ___v8893418++;   if (___v8893418 % 100 == 0) { await QB.autoLimit(); }
       c = (QB.func_Mid(  targetAns,    i,    1));
       if ( i <=  spellHintsUsed |  c ==  " " ) {
          masked =  masked +  c;
@@ -433,7 +462,7 @@ if (QB.halted()) { return; };
    }
    if ( spellHintsUsed < targetLen) {
       spellHintsUsed = Math.round(  spellHintsUsed +  1 );
-      var ___v399634 = 0; ___l8893418: while ( spellHintsUsed < targetLen & (QB.func_Mid(  targetAns,    spellHintsUsed,    1))  ==  " ") { if (QB.halted()) { return; }___v399634++;   if (___v399634 % 100 == 0) { await QB.autoLimit(); }
+      var ___v1986333 = 0; ___l399634: while ( spellHintsUsed < targetLen & (QB.func_Mid(  targetAns,    spellHintsUsed,    1))  ==  " ") { if (QB.halted()) { return; }___v1986333++;   if (___v1986333 % 100 == 0) { await QB.autoLimit(); }
          spellHintsUsed = Math.round(  spellHintsUsed +  1 );
       }
    }
@@ -441,7 +470,7 @@ if (QB.halted()) { return; };
       gameInput = (QB.func_Left(  targetAns,    1));
    }
    masked = "";
-   var ___v785196 = 0; ___l1986333: for ( i=  1; (1 > 0) ? ( i <=  targetLen) : ( i >=  targetLen);  i+=1) { if (QB.halted()) { return; } ___v785196++;   if (___v785196 % 100 == 0) { await QB.autoLimit(); }
+   var ___v8086727 = 0; ___l785196: for ( i=  1; (1 > 0) ? ( i <=  targetLen) : ( i >=  targetLen);  i+=1) { if (QB.halted()) { return; } ___v8086727++;   if (___v8086727 % 100 == 0) { await QB.autoLimit(); }
       c = (QB.func_Mid(  targetAns,    i,    1));
       if ( i <=  spellHintsUsed |  c ==  " " ) {
          masked =  masked +  c;
@@ -522,10 +551,10 @@ if (QB.halted()) { return; };
    dictCount = Math.round(  0 );
    if (~(await QB.func__FileExists(  CSV_FILE)) ) {
       QB.sub_Restore('STARTERDICTDATA');
-      var ___v1962776 = 0; ___l8086727: do { if (QB.halted()) { return; }___v1962776++;   if (___v1962776 % 100 == 0) { await QB.autoLimit(); }
-         var ___v2367710 = new Array( 2); QB.sub_Read(___v2367710);  sVal = ___v2367710[ 0];  eVal = ___v2367710[ 1]; 
+      var ___v2367710 = 0; ___l1962776: do { if (QB.halted()) { return; }___v2367710++;   if (___v2367710 % 100 == 0) { await QB.autoLimit(); }
+         var ___v6928664 = new Array( 2); QB.sub_Read(___v6928664);  sVal = ___v6928664[ 0];  eVal = ___v6928664[ 1]; 
          if ( sVal ==  "END_DATA" ) {
-            break ___l8086727;
+            break ___l1962776;
          }
          if ( dictCount < MAX_ENTRIES) {
             dictCount = Math.round(  dictCount +  1 );
@@ -542,8 +571,8 @@ if (QB.halted()) { return; };
    ff = Math.round( QB.func_FreeFile() );
    await QB.sub_Open(CSV_FILE, QB.INPUT, ff);
    lineNum = Math.round(  0 );
-   var ___v293531 = 0; ___l6928664: while ((~(QB.func_EOF(  ff)))  & ( dictCount < MAX_ENTRIES)) { if (QB.halted()) { return; }___v293531++;   if (___v293531 % 100 == 0) { await QB.autoLimit(); }
-      var ___v5930740 = new Array( 2); await QB.sub_InputFromFile(ff, ___v5930740);    sVal = ___v5930740[ 0];    eVal = ___v5930740[ 1]; 
+   var ___v5930740 = 0; ___l293531: while ((~(QB.func_EOF(  ff)))  & ( dictCount < MAX_ENTRIES)) { if (QB.halted()) { return; }___v5930740++;   if (___v5930740 % 100 == 0) { await QB.autoLimit(); }
+      var ___v1198679 = new Array( 2); await QB.sub_InputFromFile(ff, ___v1198679);    sVal = ___v1198679[ 0];    eVal = ___v1198679[ 1]; 
       lineNum = Math.round(  lineNum +  1 );
       if ( lineNum ==   1 & (QB.func_UCase( (QB.func__Trim(  sVal))))  ==  "MORSE"  & (QB.func_UCase( (QB.func__Trim(  eVal))))  ==  "ENGLISH" ) {
       } else if ((QB.func_Len( (QB.func__Trim(  sVal))))  > 0 & (QB.func_Len( (QB.func__Trim(  eVal))))  > 0) {
@@ -564,7 +593,7 @@ if (QB.halted()) { return; };
    ff = Math.round( QB.func_FreeFile() );
    await QB.sub_Open(CSV_FILE, QB.OUTPUT, ff);
    await QB.sub_PrintToFile(ff, [  (QB.func_Chr(  34))  + "Morse"  + (QB.func_Chr(  34))  + ","  + (QB.func_Chr(  34))  + "English"  + (QB.func_Chr(  34))]);
-   var ___v731166 = 0; ___l1198679: for ( i=  1; (1 > 0) ? ( i <=  dictCount) : ( i >=  dictCount);  i+=1) { if (QB.halted()) { return; } ___v731166++;   if (___v731166 % 100 == 0) { await QB.autoLimit(); }
+   var ___v499794 = 0; ___l731166: for ( i=  1; (1 > 0) ? ( i <=  dictCount) : ( i >=  dictCount);  i+=1) { if (QB.halted()) { return; } ___v499794++;   if (___v499794 % 100 == 0) { await QB.autoLimit(); }
       await QB.sub_PrintToFile(ff, [  (QB.func_Chr(  34))  + QB.arrayValue(dict, [ i]).value .morse + (QB.func_Chr(  34))  + ","  + (QB.func_Chr(  34))  + QB.arrayValue(dict, [ i]).value .english + (QB.func_Chr(  34))]);
    } 
    QB.sub_Close(ff);
@@ -579,9 +608,9 @@ if (QB.halted()) { return; };
    }
    ff = Math.round( QB.func_FreeFile() );
    await QB.sub_Open(filename, QB.INPUT, ff);
-   var ___v2970642 = 0; ___l499794: while (~(QB.func_EOF(  ff))) { if (QB.halted()) { return; }___v2970642++;   if (___v2970642 % 100 == 0) { await QB.autoLimit(); }
-      var ___v9602898 = new Array( 3); await QB.sub_InputFromFile(ff, ___v9602898);    sVal = ___v9602898[ 0];    wVal = QB.toInteger(___v9602898[ 1]);    mVal = QB.toInteger(___v9602898[ 2]); 
-      var ___v5068431 = 0; ___l9446731: for ( i=  1; (1 > 0) ? ( i <=  dictCount) : ( i >=  dictCount);  i+=1) { if (QB.halted()) { return; } ___v5068431++;   if (___v5068431 % 100 == 0) { await QB.autoLimit(); }
+   var ___v9602898 = 0; ___l2970642: while (~(QB.func_EOF(  ff))) { if (QB.halted()) { return; }___v9602898++;   if (___v9602898 % 100 == 0) { await QB.autoLimit(); }
+      var ___v9446731 = new Array( 3); await QB.sub_InputFromFile(ff, ___v9446731);    sVal = ___v9446731[ 0];    wVal = QB.toInteger(___v9446731[ 1]);    mVal = QB.toInteger(___v9446731[ 2]); 
+      var ___v9618737 = 0; ___l5068431: for ( i=  1; (1 > 0) ? ( i <=  dictCount) : ( i >=  dictCount);  i+=1) { if (QB.halted()) { return; } ___v9618737++;   if (___v9618737 % 100 == 0) { await QB.autoLimit(); }
          if (QB.arrayValue(dict, [ i]).value .morse ==   sVal) {
             if ( wVal >=  1 &  wVal <=  20) {
                QB.arrayValue(dict, [ i]).value .weight = Math.round(  wVal );
@@ -589,7 +618,7 @@ if (QB.halted()) { return; };
             if ( mVal ==   0 |  mVal ==   1) {
                QB.arrayValue(dict, [ i]).value .missed = Math.round(  mVal );
             }
-            break ___l9446731;
+            break ___l5068431;
          }
       } 
    }
@@ -601,7 +630,7 @@ if (QB.halted()) { return; };
    var ff = 0;  /* INTEGER */ var i = 0;  /* LONG */ 
    ff = Math.round( QB.func_FreeFile() );
    await QB.sub_Open(filename, QB.OUTPUT, ff);
-   var ___v1096603 = 0; ___l9618737: for ( i=  1; (1 > 0) ? ( i <=  dictCount) : ( i >=  dictCount);  i+=1) { if (QB.halted()) { return; } ___v1096603++;   if (___v1096603 % 100 == 0) { await QB.autoLimit(); }
+   var ___v3151653 = 0; ___l1096603: for ( i=  1; (1 > 0) ? ( i <=  dictCount) : ( i >=  dictCount);  i+=1) { if (QB.halted()) { return; } ___v3151653++;   if (___v3151653 % 100 == 0) { await QB.autoLimit(); }
       if (QB.arrayValue(dict, [ i]).value .weight !=   3 | QB.arrayValue(dict, [ i]).value .missed !=   0) {
          await QB.sub_PrintToFile(ff, [  (QB.func_Chr(  34))  + QB.arrayValue(dict, [ i]).value .morse + (QB.func_Chr(  34))  + ","  + (QB.func__Trim( (QB.func_Str( QB.arrayValue(dict, [ i]).value .weight))))  + ","  + (QB.func__Trim( (QB.func_Str( QB.arrayValue(dict, [ i]).value .missed))))]);
       }
@@ -614,7 +643,7 @@ var CountMissedWords = null;
 /* implicit variables: */ 
    var i = 0;  /* LONG */ var c = 0;  /* LONG */ 
    c = Math.round(  0 );
-   var ___v1895559 = 0; ___l3151653: for ( i=  1; (1 > 0) ? ( i <=  dictCount) : ( i >=  dictCount);  i+=1) { if (QB.halted()) { return; } ___v1895559++;   if (___v1895559 % 100 == 0) { await QB.autoLimit(); }
+   var ___v7811670 = 0; ___l1895559: for ( i=  1; (1 > 0) ? ( i <=  dictCount) : ( i >=  dictCount);  i+=1) { if (QB.halted()) { return; } ___v7811670++;   if (___v7811670 % 100 == 0) { await QB.autoLimit(); }
       if (QB.arrayValue(dict, [ i]).value .missed ==   1) {
          c = Math.round(  c +  1 );
       }
@@ -631,7 +660,7 @@ if (QB.halted()) { return; };
    totalMatches = Math.round(  0 );
    scrollOffset = Math.round(  0 );
    qLower = (await func_ToMorseLower( (QB.func__Trim(  searchQuery))));
-   var ___v2994856 = 0; ___l7811670: for ( i=  1; (1 > 0) ? ( i <=  dictCount) : ( i >=  dictCount);  i+=1) { if (QB.halted()) { return; } ___v2994856++;   if (___v2994856 % 100 == 0) { await QB.autoLimit(); }
+   var ___v525742 = 0; ___l2994856: for ( i=  1; (1 > 0) ? ( i <=  dictCount) : ( i >=  dictCount);  i+=1) { if (QB.halted()) { return; } ___v525742++;   if (___v525742 % 100 == 0) { await QB.autoLimit(); }
       if ((QB.func_Len(  qLower))  ==   0) {
          totalMatches = Math.round(  totalMatches +  1 );
          if ( filteredCount < MAX_SEARCH_RESULTS) {
@@ -676,7 +705,7 @@ if (QB.halted()) { return; };
       missedOnlyMode = Math.round(  0 );
    }
    totalWeight = Math.round(  0 );
-   var ___v3066750 = 0; ___l525742: for ( i=  1; (1 > 0) ? ( i <=  dictCount) : ( i >=  dictCount);  i+=1) { if (QB.halted()) { return; } ___v3066750++;   if (___v3066750 % 100 == 0) { await QB.autoLimit(); }
+   var ___v6917726 = 0; ___l3066750: for ( i=  1; (1 > 0) ? ( i <=  dictCount) : ( i >=  dictCount);  i+=1) { if (QB.halted()) { return; } ___v6917726++;   if (___v6917726 % 100 == 0) { await QB.autoLimit(); }
       if ( missedOnlyMode ==   0 | QB.arrayValue(dict, [ i]).value .missed ==   1) {
          if ( i !=   lastQuestionIdx |  dictCount ==   1 | ( missedOnlyMode ==   1 &  mCount ==   1) ) {
             totalWeight = Math.round(  totalWeight + QB.arrayValue(dict, [ i]).value .weight );
@@ -686,13 +715,13 @@ if (QB.halted()) { return; };
    roll = Math.round( (QB.func_Int( QB.func_Rnd() *  totalWeight))  +  1 );
    running = Math.round(  0 );
    quizQuestionIdx = Math.round(  1 );
-   var ___v317799 = 0; ___l6917726: for ( i=  1; (1 > 0) ? ( i <=  dictCount) : ( i >=  dictCount);  i+=1) { if (QB.halted()) { return; } ___v317799++;   if (___v317799 % 100 == 0) { await QB.autoLimit(); }
+   var ___v7133573 = 0; ___l317799: for ( i=  1; (1 > 0) ? ( i <=  dictCount) : ( i >=  dictCount);  i+=1) { if (QB.halted()) { return; } ___v7133573++;   if (___v7133573 % 100 == 0) { await QB.autoLimit(); }
       if ( missedOnlyMode ==   0 | QB.arrayValue(dict, [ i]).value .missed ==   1) {
          if ( i !=   lastQuestionIdx |  dictCount ==   1 | ( missedOnlyMode ==   1 &  mCount ==   1) ) {
             running = Math.round(  running + QB.arrayValue(dict, [ i]).value .weight );
             if ( roll <=  running) {
                quizQuestionIdx = Math.round(  i );
-               break ___l6917726;
+               break ___l317799;
             }
          }
       }
@@ -701,15 +730,15 @@ if (QB.halted()) { return; };
    if ( dictCount >=  4) {
       quizCorrectSlot = Math.round( (QB.func_Int( QB.func_Rnd() *  4))  +  1 );
       QB.arrayValue(quizChoices, [ quizCorrectSlot]).value = Math.round(  quizQuestionIdx );
-      var ___v13278 = 0; ___l7133573: for ( i=  1; (1 > 0) ? ( i <=  4) : ( i >=  4);  i+=1) { if (QB.halted()) { return; } ___v13278++;   if (___v13278 % 100 == 0) { await QB.autoLimit(); }
+      var ___v8268084 = 0; ___l13278: for ( i=  1; (1 > 0) ? ( i <=  4) : ( i >=  4);  i+=1) { if (QB.halted()) { return; } ___v8268084++;   if (___v8268084 % 100 == 0) { await QB.autoLimit(); }
          if ( i !=   quizCorrectSlot) {
-            var ___v2196902 = 0; ___l8268084: do { if (QB.halted()) { return; }___v2196902++;   if (___v2196902 % 100 == 0) { await QB.autoLimit(); }
+            var ___v6205736 = 0; ___l2196902: do { if (QB.halted()) { return; }___v6205736++;   if (___v6205736 % 100 == 0) { await QB.autoLimit(); }
                candidate = Math.round( (QB.func_Int( QB.func_Rnd() *  dictCount))  +  1 );
                duplicate = Math.round(  0 );
                if ( candidate ==   quizQuestionIdx) {
                   duplicate = Math.round(  1 );
                }
-               var ___v1168370 = 0; ___l6205736: for ( j=  1; (1 > 0) ? ( j <=  i -  1) : ( j >=  i -  1);  j+=1) { if (QB.halted()) { return; } ___v1168370++;   if (___v1168370 % 100 == 0) { await QB.autoLimit(); }
+               var ___v2188060 = 0; ___l1168370: for ( j=  1; (1 > 0) ? ( j <=  i -  1) : ( j >=  i -  1);  j+=1) { if (QB.halted()) { return; } ___v2188060++;   if (___v2188060 % 100 == 0) { await QB.autoLimit(); }
                   if (QB.arrayValue(quizChoices, [ j]).value  ==   candidate) {
                      duplicate = Math.round(  1 );
                   }
@@ -744,8 +773,8 @@ if (QB.halted()) { return; };
       statusBg = Math.round( (QB.func__RGB32(  32,    38,    50)) );
       statusFg = Math.round( (QB.func__RGB32(  255,    215,    100)) );
    }
-   QB.sub_Line(false,  20 ,   42, false,  920 ,   65,    statusBg, 'BF', undefined);
-   QB.sub_Line(false,  20 ,   42, false,  920 ,   65,   (QB.func__RGB32(  80,    84,    112)) , 'B', undefined);
+   QB.sub_Line(false,  20 ,   42, false,  720 ,   65,    statusBg, 'BF', undefined);
+   QB.sub_Line(false,  20 ,   42, false,  720 ,   65,   (QB.func__RGB32(  80,    84,    112)) , 'B', undefined);
    QB.sub_Color(  statusFg,    statusBg);
    x = Math.round(  22 );
    y = Math.round(  50 );
@@ -756,20 +785,20 @@ if (QB.halted()) { return; };
       y = Math.round(  22 );
    }
    QB.sub__PrintString( x ,   y,   (QB.func_Left(  statusMsg,    84)));
-   ___v781213: { var ___v2188060 =  appMode; 
-      if (___v2188060 ==  1) {___v1920088: { 
+   ___v1920088: { var ___v781213 =  appMode; 
+      if (___v781213 ==  1) {___v2123458: { 
       await sub_DrawDictionaryMode();
-      } } else if (___v2188060 ==  2) {___v2123458: { 
+      } } else if (___v781213 ==  2) {___v7528362: { 
       await sub_DrawQuizMode();
-      } } else if (___v2188060 ==  3) {___v7528362: { 
+      } } else if (___v781213 ==  3) {___v2643608: { 
       await sub_DrawSpellingMode();
-      } } else if (___v2188060 ==  4) {___v2643608: { 
+      } } else if (___v781213 ==  4) {___v5183001: { 
       await sub_DrawAddWordMode();
-      } } else if (___v2188060 ==  5) {___v5183001: { 
+      } } else if (___v781213 ==  5) {___v8284426: { 
       await sub_DrawGameMode();
     }  } } 
    var textX = 0;  /* INTEGER */ 
-   var ___v3696339 = 0; ___l8284426: for ( i=  1; (1 > 0) ? ( i <=  btnCount) : ( i >=  btnCount);  i+=1) { if (QB.halted()) { return; } ___v3696339++;   if (___v3696339 % 100 == 0) { await QB.autoLimit(); }
+   var ___v2687041 = 0; ___l3696339: for ( i=  1; (1 > 0) ? ( i <=  btnCount) : ( i >=  btnCount);  i+=1) { if (QB.halted()) { return; } ___v2687041++;   if (___v2687041 % 100 == 0) { await QB.autoLimit(); }
       btnBg = Math.round( (await func_GetButtonColor( QB.arrayValue(btns, [ i]).value .action,   QB.arrayValue(btns, [ i]).value .param)) );
       QB.sub_Line(false, QB.arrayValue(btns, [ i]).value .x ,  QB.arrayValue(btns, [ i]).value .y, false, QB.arrayValue(btns, [ i]).value .x + QB.arrayValue(btns, [ i]).value .w -  8 ,  QB.arrayValue(btns, [ i]).value .y + QB.arrayValue(btns, [ i]).value .h,    btnBg, 'BF', undefined);
       QB.sub_Line(false, QB.arrayValue(btns, [ i]).value .x ,  QB.arrayValue(btns, [ i]).value .y, false, QB.arrayValue(btns, [ i]).value .x + QB.arrayValue(btns, [ i]).value .w -  8 ,  QB.arrayValue(btns, [ i]).value .y + QB.arrayValue(btns, [ i]).value .h,   (QB.func__RGB32(  130,    145,    165)) , 'B', undefined);
@@ -804,7 +833,7 @@ if (QB.halted()) { return; };
    await sub_RegisterBtn(  235,    10,    55,    28,   "DOWN" ,   "SCROLL_DOWN" ,   "");
    QB.sub_Line(false,  20 ,   65, false,  920 ,   135,   (QB.func__RGB32(  30,    35,    45)) , 'BF', undefined);
    QB.sub_Line(false,  20 ,   65, false,  920 ,   135,   (QB.func__RGB32(  80,    95,    115)) , 'B', undefined);
-   var ___v1910613 = 0; ___l2687041: for ( r=  1; (1 > 0) ? ( r <=  LIST_ROWS) : ( r >=  LIST_ROWS);  r+=1) { if (QB.halted()) { return; } ___v1910613++;   if (___v1910613 % 100 == 0) { await QB.autoLimit(); }
+   var ___v27859 = 0; ___l1910613: for ( r=  1; (1 > 0) ? ( r <=  LIST_ROWS) : ( r >=  LIST_ROWS);  r+=1) { if (QB.halted()) { return; } ___v27859++;   if (___v27859 % 100 == 0) { await QB.autoLimit(); }
       if ( scrollOffset +  r <=  filteredCount) {
          idx = Math.round( QB.arrayValue(filteredIdx, [ scrollOffset +  r]).value );
          rowY = Math.round(  66 + ( r -  1)  *  35 );
@@ -856,7 +885,7 @@ if (QB.halted()) { return; };
    await sub_RegisterBtn(  595,    45,    130,    23,   "RESET STATS" ,   "RESET_STATS" ,   "");
    QB.sub_Color( (QB.func__RGB32(  255,    235,    130)) ,   (QB.func__RGB32(  34,    42,    56)));
    QB.sub__PrintString( 25 ,   92,   (QB.func_Left(  promptWord,    100)));
-   var ___v5187230 = 0; ___l27859: for ( i=  1; (1 > 0) ? ( i <=  4) : ( i >=  4);  i+=1) { if (QB.halted()) { return; } ___v5187230++;   if (___v5187230 % 100 == 0) { await QB.autoLimit(); }
+   var ___v550793 = 0; ___l5187230: for ( i=  1; (1 > 0) ? ( i <=  4) : ( i >=  4);  i+=1) { if (QB.halted()) { return; } ___v550793++;   if (___v550793 % 100 == 0) { await QB.autoLimit(); }
       slotY = Math.round(  130 + ( i -  1)  *  35 );
       choiceIdx = Math.round( QB.arrayValue(quizChoices, [ i]).value );
       if ( quizDirection ==   1) {
@@ -916,8 +945,8 @@ if (QB.halted()) { return; };
          QB.sub__PrintString( 28 ,   318,   "Correct Answer: "  + (QB.func_Left( QB.arrayValue(dict, [ quizQuestionIdx]).value .morse,    100)));
       }
    }
-   QB.sub__PrintString( 600 ,   80,   "0 -----  1 .----  2 ..---  3 ...--  [4]");
-   QB.sub__PrintString( 600 ,   110,   "5 .....  6 -....  7 --...  8 ---.. [9]");
+   QB.sub__PrintString( 600 ,   80,   "0 ----- 1 .----");
+   QB.sub__PrintString( 600 ,   110,   "5 ..... 6 -....");
    await sub_DrawVirtualKeyboard(  1);
    if ( spellHintsUsed > 0) {
       hintLabel = "HINT"  + (QB.func__Trim( (QB.func_Str(  spellHintsUsed))));
@@ -970,6 +999,7 @@ if (QB.halted()) { return; };
 /* implicit variables: */ 
    gameActive = Math.round(  1 );
    gameOver = Math.round(  0 );
+   gamePaused = Math.round(  0 );
    gameScore = Math.round(  0 );
    gameLives = Math.round(  3 );
    gameWave = Math.round(  1 );
@@ -1007,7 +1037,7 @@ if (QB.halted()) { return; };
       missedOnlyMode = Math.round(  0 );
    }
    totalWeight = Math.round(  0 );
-   var ___v3810077 = 0; ___l550793: for ( i=  1; (1 > 0) ? ( i <=  dictCount) : ( i >=  dictCount);  i+=1) { if (QB.halted()) { return; } ___v3810077++;   if (___v3810077 % 100 == 0) { await QB.autoLimit(); }
+   var ___v357299 = 0; ___l3810077: for ( i=  1; (1 > 0) ? ( i <=  dictCount) : ( i >=  dictCount);  i+=1) { if (QB.halted()) { return; } ___v357299++;   if (___v357299 % 100 == 0) { await QB.autoLimit(); }
       if ( missedOnlyMode ==   0 | QB.arrayValue(dict, [ i]).value .missed ==   1) {
          if ( i !=   lastQuestionIdx |  dictCount ==   1 | ( missedOnlyMode ==   1 &  mCount ==   1) ) {
             totalWeight = Math.round(  totalWeight + QB.arrayValue(dict, [ i]).value .weight );
@@ -1017,13 +1047,13 @@ if (QB.halted()) { return; };
    roll = Math.round( (QB.func_Int( QB.func_Rnd() *  totalWeight))  +  1 );
    running = Math.round(  0 );
    gameWordIdx = Math.round(  1 );
-   var ___v8615415 = 0; ___l357299: for ( i=  1; (1 > 0) ? ( i <=  dictCount) : ( i >=  dictCount);  i+=1) { if (QB.halted()) { return; } ___v8615415++;   if (___v8615415 % 100 == 0) { await QB.autoLimit(); }
+   var ___v9516727 = 0; ___l8615415: for ( i=  1; (1 > 0) ? ( i <=  dictCount) : ( i >=  dictCount);  i+=1) { if (QB.halted()) { return; } ___v9516727++;   if (___v9516727 % 100 == 0) { await QB.autoLimit(); }
       if ( missedOnlyMode ==   0 | QB.arrayValue(dict, [ i]).value .missed ==   1) {
          if ( i !=   lastQuestionIdx |  dictCount ==   1 | ( missedOnlyMode ==   1 &  mCount ==   1) ) {
             running = Math.round(  running + QB.arrayValue(dict, [ i]).value .weight );
             if ( roll <=  running) {
                gameWordIdx = Math.round(  i );
-               break ___l357299;
+               break ___l8615415;
             }
          }
       }
@@ -1098,6 +1128,9 @@ async function sub_UpdateGameMode() {
 if (QB.halted()) { return; }; 
 /* implicit variables: */ 
    var startBombY = 0;  /* INTEGER */ 
+   if ( gamePaused ==   1) {
+      return;
+   }
    if ( boomTimer > 0) {
       boomTimer = Math.round(  boomTimer -  1 );
    }
@@ -1176,6 +1209,7 @@ if (QB.halted()) { return; };
       hintLabel = "HINT";
    }
    await sub_RegisterBtn(  125,    10,    60,    28,    hintLabel,   "VK_HINT" ,   "");
+   await sub_RegisterBtn(  187,    10,    60,    28,   "PAUSE" ,   "GAME_PAUSE" ,   "");
    mCount = Math.round( await func_CountMissedWords() );
    if ( missedOnlyMode ==   1) {
       poolLabel = "POOL: MISSED ("  + (QB.func__Trim( (QB.func_Str(  mCount))))  + ")";
@@ -1184,7 +1218,7 @@ if (QB.halted()) { return; };
    }
    QB.sub_Color( (QB.func__RGB32(  130,    230,    160)) ,   (QB.func__RGB32(  15,    56,    129)));
    QB.sub__PrintString( 12 ,   25,   "PTS:"  + (QB.func__Trim( (QB.func_Str(  gameScore))))  + " LIVES:"  + (QB.func__Trim( (QB.func_Str(  gameLives)))));
-   await sub_RegisterBtn(  210,    10,    190,    28,    poolLabel,   "TOGGLE_POOL" ,   "");
+   await sub_RegisterBtn(  250,    10,    150,    28,    poolLabel,   "TOGGLE_POOL" ,   "");
    QB.sub_Line(false,  20 ,   70, false,  670 ,   312,   (QB.func__RGB32(  18,    28,    46)) , 'BF', undefined);
    QB.sub_Line(false,  20 ,   70, false,  670 ,   312,   (QB.func__RGB32(  80,    115,    160)) , 'B', undefined);
    if ( gameOver ==   0) {
@@ -1280,7 +1314,7 @@ if (QB.halted()) { return; }; includeSwitch = Math.round(includeSwitch);
    QB.arrayValue(r1M, [ 10]).value = "";
    QB.arrayValue(r1, [ 11]).value = "'";
    QB.arrayValue(r1M, [ 11]).value = "";
-   var ___v1660812 = 0; ___l9516727: for ( col=  1; (1 > 0) ? ( col <=  11) : ( col >=  11);  col+=1) { if (QB.halted()) { return; } ___v1660812++;   if (___v1660812 % 100 == 0) { await QB.autoLimit(); }
+   var ___v5059488 = 0; ___l1660812: for ( col=  1; (1 > 0) ? ( col <=  11) : ( col >=  11);  col+=1) { if (QB.halted()) { return; } ___v5059488++;   if (___v5059488 % 100 == 0) { await QB.autoLimit(); }
       keyLbl = QB.arrayValue(r1, [ col]).value;
       if ( spellShiftOn ==   1) {
          keyLbl = (await func_ToMorseUpper(  keyLbl));
@@ -1308,7 +1342,7 @@ if (QB.halted()) { return; }; includeSwitch = Math.round(includeSwitch);
    QB.arrayValue(r2M, [ 9]).value = "---";
    QB.arrayValue(r2, [ 10]).value = "p";
    QB.arrayValue(r2M, [ 10]).value = ".--.";
-   var ___v2245664 = 0; ___l5059488: for ( col=  1; (1 > 0) ? ( col <=  10) : ( col >=  10);  col+=1) { if (QB.halted()) { return; } ___v2245664++;   if (___v2245664 % 100 == 0) { await QB.autoLimit(); }
+   var ___v7915529 = 0; ___l2245664: for ( col=  1; (1 > 0) ? ( col <=  10) : ( col >=  10);  col+=1) { if (QB.halted()) { return; } ___v7915529++;   if (___v7915529 % 100 == 0) { await QB.autoLimit(); }
       keyLbl = QB.arrayValue(r2, [ col]).value;
       if ( spellShiftOn ==   1) {
          keyLbl = (await func_ToMorseUpper(  keyLbl));
@@ -1336,7 +1370,7 @@ if (QB.halted()) { return; }; includeSwitch = Math.round(includeSwitch);
    QB.arrayValue(r3M, [ 9]).value = ".-..";
    QB.arrayValue(r3, [ 10]).value = (QB.func_Chr(  164));
    QB.arrayValue(r3M, [ 10]).value = "--.--";
-   var ___v1095753 = 0; ___l7915529: for ( col=  1; (1 > 0) ? ( col <=  10) : ( col >=  10);  col+=1) { if (QB.halted()) { return; } ___v1095753++;   if (___v1095753 % 100 == 0) { await QB.autoLimit(); }
+   var ___v5360622 = 0; ___l1095753: for ( col=  1; (1 > 0) ? ( col <=  10) : ( col >=  10);  col+=1) { if (QB.halted()) { return; } ___v5360622++;   if (___v5360622 % 100 == 0) { await QB.autoLimit(); }
       keyLbl = QB.arrayValue(r3, [ col]).value;
       if ( spellShiftOn ==   1) {
          keyLbl = (await func_ToMorseUpper(  keyLbl));
@@ -1362,7 +1396,7 @@ if (QB.halted()) { return; }; includeSwitch = Math.round(includeSwitch);
    QB.arrayValue(r4M, [ 8]).value = "--..--";
    QB.arrayValue(r4, [ 9]).value = ".";
    QB.arrayValue(r4M, [ 9]).value = ".-.-.-";
-   var ___v8024389 = 0; ___l5360622: for ( col=  1; (1 > 0) ? ( col <=  9) : ( col >=  9);  col+=1) { if (QB.halted()) { return; } ___v8024389++;   if (___v8024389 % 100 == 0) { await QB.autoLimit(); }
+   var ___v3032967 = 0; ___l8024389: for ( col=  1; (1 > 0) ? ( col <=  9) : ( col >=  9);  col+=1) { if (QB.halted()) { return; } ___v3032967++;   if (___v3032967 % 100 == 0) { await QB.autoLimit(); }
       keyLbl = QB.arrayValue(r4, [ col]).value;
       if ( spellShiftOn ==   1) {
          keyLbl = (await func_ToMorseUpper(  keyLbl));
@@ -1400,46 +1434,46 @@ if (QB.halted()) { return; };
 var GetButtonColor = null;
 /* implicit variables: */ 
    var slot = 0;  /* INTEGER */ 
-   ___v882600: { var ___v3032967 =  act; 
-      if (___v3032967 == "MODE_DICT"  || ___v3032967 ==   "TOGGLE_SPAN"  || ___v3032967 ==   "TOGGLE_GAME") {___v3082602: { 
+   ___v3082602: { var ___v882600 =  act; 
+      if (___v882600 == "MODE_DICT"  || ___v882600 ==   "TOGGLE_SPAN"  || ___v882600 ==   "TOGGLE_GAME") {___v6110892: { 
       if ( appMode ==   1) {
          GetButtonColor = Math.round( (QB.func__RGB32(  34,    139,    74)) );
       } else {
          GetButtonColor = Math.round( (QB.func__RGB32(  52,    62,    78)) );
       }
-      } } else if (___v3032967 == "MODE_QUIZ") {___v6110892: { 
+      } } else if (___v882600 == "MODE_QUIZ") {___v7516135: { 
       if ( appMode ==   2) {
          GetButtonColor = Math.round( (QB.func__RGB32(  34,    139,    74)) );
       } else {
          GetButtonColor = Math.round( (QB.func__RGB32(  52,    62,    78)) );
       }
-      } } else if (___v3032967 == "MODE_SPELL") {___v7516135: { 
+      } } else if (___v882600 == "MODE_SPELL") {___v3705068: { 
       if ( appMode ==   3) {
          GetButtonColor = Math.round( (QB.func__RGB32(  34,    139,    74)) );
       } else {
          GetButtonColor = Math.round( (QB.func__RGB32(  52,    62,    78)) );
       }
-      } } else if (___v3032967 == "MODE_ADD") {___v3705068: { 
+      } } else if (___v882600 == "MODE_ADD") {___v8299279: { 
       if ( appMode ==   4) {
          GetButtonColor = Math.round( (QB.func__RGB32(  34,    139,    74)) );
       } else {
          GetButtonColor = Math.round( (QB.func__RGB32(  52,    62,    78)) );
       }
-      } } else if (___v3032967 == "GH_CONFIG") {___v8299279: { 
+      } } else if (___v882600 == "GH_CONFIG") {___v1908614: { 
       GetButtonColor = Math.round( (QB.func__RGB32(  95,    65,    155)) );
-      } } else if (___v3032967 == "TOGGLE_POOL") {___v1908614: { 
+      } } else if (___v882600 == "TOGGLE_POOL") {___v8279706: { 
       if ( missedOnlyMode ==   1) {
          GetButtonColor = Math.round( (QB.func__RGB32(  195,    105,    25)) );
       } else {
          GetButtonColor = Math.round( (QB.func__RGB32(  45,    105,    165)) );
       }
-      } } else if (___v3032967 == "TOGGLE_DIR"  || ___v3032967 ==   "VK_SWITCH") {___v8279706: { 
+      } } else if (___v882600 == "TOGGLE_DIR"  || ___v882600 ==   "VK_SWITCH") {___v9444140: { 
       GetButtonColor = Math.round( (QB.func__RGB32(  45,    105,    165)) );
-      } } else if (___v3032967 == "BKSP_SEARCH"  || ___v3032967 ==   "CLEAR_SEARCH"  || ___v3032967 ==   "RESET_STATS"  || ___v3032967 ==   "VK_BKSP"  || ___v3032967 ==   "VK_CLEAR") {___v9444140: { 
+      } } else if (___v882600 == "BKSP_SEARCH"  || ___v882600 ==   "CLEAR_SEARCH"  || ___v882600 ==   "RESET_STATS"  || ___v882600 ==   "VK_BKSP"  || ___v882600 ==   "VK_CLEAR") {___v9492710: { 
       GetButtonColor = Math.round( (QB.func__RGB32(  150,    55,    55)) );
-      } } else if (___v3032967 == "GAME_COMMIT") {___v9492710: { 
+      } } else if (___v882600 == "GAME_COMMIT") {___v5596389: { 
       GetButtonColor = Math.round( (QB.func__RGB32(  55,    120,    65)) );
-      } } else if (___v3032967 == "GAME_KEY") {___v5596389: { 
+      } } else if (___v882600 == "GAME_KEY") {___v7912182: { 
       if ( param ==  "BKSP"  |  param ==  "CLEAR" ) {
          GetButtonColor = Math.round( (QB.func__RGB32(  150,    55,    55)) );
       } else if ( param ==  " " ) {
@@ -1449,17 +1483,29 @@ var GetButtonColor = null;
       } else {
          GetButtonColor = Math.round( (QB.func__RGB32(  34,    139,    74)) );
       }
-      } } else if (___v3032967 == "VK_HINT") {___v7912182: { 
+      } } else if (___v882600 == "GAME_PAUSE") {___v959311: { 
+      if ( gamePaused ==   1) {
+         GetButtonColor = Math.round( (QB.func__RGB32(  215,    140,    25)) );
+      } else {
+         GetButtonColor = Math.round( (QB.func__RGB32(  52,    62,    78)) );
+      }
+      } } else if (___v882600 == "VK_HINT") {___v6209402: { 
       GetButtonColor = Math.round( (QB.func__RGB32(  175,    115,    25)) );
-      } } else if (___v3032967 == "VK_SHIFT") {___v959311: { 
+      } } else if (___v882600 == "VK_SHIFT") {___v4159691: { 
       if ( spellShiftOn ==   1) {
          GetButtonColor = Math.round( (QB.func__RGB32(  215,    140,    25)) );
       } else {
          GetButtonColor = Math.round( (QB.func__RGB32(  60,    70,    88)) );
       }
-      } } else if (___v3032967 == "VK_SUBMIT"  || ___v3032967 ==   "NEXT_Q"  || ___v3032967 ==   "SAVE_NEW_WORD"  || ___v3032967 ==   "GAME_RESTART") {___v6209402: { 
+      } } else if (___v882600 == "VK_SUBMIT"  || ___v882600 ==   "NEXT_Q"  || ___v882600 ==   "SAVE_NEW_WORD"  || ___v882600 ==   "GAME_RESTART"  || ___v882600 ==   "VK_SPACE") {___v8582140: { 
       GetButtonColor = Math.round( (QB.func__RGB32(  34,    139,    74)) );
-      } } else if (___v3032967 == "QUIZ_CHOICE") {___v4159691: { 
+      } } else if (___v882600 == "VK_CHAR") {___v2369846: { 
+      if ( param ==  "-"  |  param ==  "."  |  param ==  "/" ) {
+         GetButtonColor = Math.round( (QB.func__RGB32(  34,    139,    74)) );
+      } else {
+         GetButtonColor = Math.round( (QB.func__RGB32(  55,    65,    82)) );
+      }
+      } } else if (___v882600 == "QUIZ_CHOICE") {___v4216568: { 
       slot = Math.round( (QB.func_Val(  param)) );
       if ( quizPickedSlot ==   0) {
          GetButtonColor = Math.round( (QB.func__RGB32(  52,    60,    74)) );
@@ -1470,7 +1516,7 @@ var GetButtonColor = null;
       } else {
          GetButtonColor = Math.round( (QB.func__RGB32(  42,    48,    60)) );
       }
-      } } else { ___v8582140: { 
+      } } else { ___v5921883: { 
       GetButtonColor = Math.round( (QB.func__RGB32(  55,    65,    82)) );
     }  } } 
 return GetButtonColor;
@@ -1479,22 +1525,22 @@ async function func_ToMorseUpper(ch/*STRING*/) {
 if (QB.halted()) { return; }; 
 var ToMorseUpper = null;
 /* implicit variables: */ 
-   ___v4216568: { var ___v2369846 =  ch; 
-      if (___v2369846 == "á"  || ___v2369846 ==   (QB.func_Chr(  160))) {___v5921883: { 
+   ___v9836021: { var ___v8444489 =  ch; 
+      if (___v8444489 == "á"  || ___v8444489 ==   (QB.func_Chr(  160))) {___v3158374: { 
       ToMorseUpper = (QB.func_Chr(  181));
-      } } else if (___v2369846 == "é"  || ___v2369846 ==   (QB.func_Chr(  130))) {___v8444489: { 
+      } } else if (___v8444489 == "é"  || ___v8444489 ==   (QB.func_Chr(  130))) {___v7575471: { 
       ToMorseUpper = (QB.func_Chr(  144));
-      } } else if (___v2369846 == "í"  || ___v2369846 ==   (QB.func_Chr(  161))) {___v9836021: { 
+      } } else if (___v8444489 == "í"  || ___v8444489 ==   (QB.func_Chr(  161))) {___v546714: { 
       ToMorseUpper = (QB.func_Chr(  214));
-      } } else if (___v2369846 == "ó"  || ___v2369846 ==   (QB.func_Chr(  162))) {___v3158374: { 
+      } } else if (___v8444489 == "ó"  || ___v8444489 ==   (QB.func_Chr(  162))) {___v4840382: { 
       ToMorseUpper = (QB.func_Chr(  224));
-      } } else if (___v2369846 == "ú"  || ___v2369846 ==   (QB.func_Chr(  163))) {___v7575471: { 
+      } } else if (___v8444489 == "ú"  || ___v8444489 ==   (QB.func_Chr(  163))) {___v6712186: { 
       ToMorseUpper = (QB.func_Chr(  233));
-      } } else if (___v2369846 == "ü"  || ___v2369846 ==   (QB.func_Chr(  129))) {___v546714: { 
+      } } else if (___v8444489 == "ü"  || ___v8444489 ==   (QB.func_Chr(  129))) {___v3713350: { 
       ToMorseUpper = (QB.func_Chr(  154));
-      } } else if (___v2369846 == "ñ"  || ___v2369846 ==   (QB.func_Chr(  164))) {___v4840382: { 
+      } } else if (___v8444489 == "ñ"  || ___v8444489 ==   (QB.func_Chr(  164))) {___v4235128: { 
       ToMorseUpper = (QB.func_Chr(  165));
-      } } else { ___v6712186: { 
+      } } else { ___v9968987: { 
       ToMorseUpper = (QB.func_UCase(  ch));
     }  } } 
 return ToMorseUpper;
@@ -1505,24 +1551,24 @@ var ToMorseLower = null;
 /* implicit variables: */ 
    var i = 0;  /* INTEGER */ var c = '';  /* STRING */ var outStr = '';  /* STRING */ 
    outStr = "";
-   var ___v4235128 = 0; ___l3713350: for ( i=  1; (1 > 0) ? ( i <= (QB.func_Len(  txt))) : ( i >= (QB.func_Len(  txt)));  i+=1) { if (QB.halted()) { return; } ___v4235128++;   if (___v4235128 % 100 == 0) { await QB.autoLimit(); }
+   var ___v8860056 = 0; ___l5244827: for ( i=  1; (1 > 0) ? ( i <= (QB.func_Len(  txt))) : ( i >= (QB.func_Len(  txt)));  i+=1) { if (QB.halted()) { return; } ___v8860056++;   if (___v8860056 % 100 == 0) { await QB.autoLimit(); }
       c = (QB.func_Mid(  txt,    i,    1));
-      ___v5244827: { var ___v9968987 =  c; 
-         if (___v9968987 == "Á"  || ___v9968987 ==   (QB.func_Chr(  181))) {___v8860056: { 
+      ___v7192662: { var ___v9061123 =  c; 
+         if (___v9061123 == "Á"  || ___v9061123 ==   (QB.func_Chr(  181))) {___v968821: { 
          outStr =  outStr + (QB.func_Chr(  160));
-         } } else if (___v9968987 == "É"  || ___v9968987 ==   (QB.func_Chr(  144))) {___v9061123: { 
+         } } else if (___v9061123 == "É"  || ___v9061123 ==   (QB.func_Chr(  144))) {___v2003016: { 
          outStr =  outStr + (QB.func_Chr(  130));
-         } } else if (___v9968987 == "Í"  || ___v9968987 ==   (QB.func_Chr(  214))) {___v7192662: { 
+         } } else if (___v9061123 == "Í"  || ___v9061123 ==   (QB.func_Chr(  214))) {___v1187419: { 
          outStr =  outStr + (QB.func_Chr(  161));
-         } } else if (___v9968987 == "Ó"  || ___v9968987 ==   (QB.func_Chr(  224))) {___v968821: { 
+         } } else if (___v9061123 == "Ó"  || ___v9061123 ==   (QB.func_Chr(  224))) {___v8648248: { 
          outStr =  outStr + (QB.func_Chr(  162));
-         } } else if (___v9968987 == "Ú"  || ___v9968987 ==   (QB.func_Chr(  233))) {___v2003016: { 
+         } } else if (___v9061123 == "Ú"  || ___v9061123 ==   (QB.func_Chr(  233))) {___v5598645: { 
          outStr =  outStr + (QB.func_Chr(  163));
-         } } else if (___v9968987 == "Ü"  || ___v9968987 ==   (QB.func_Chr(  154))) {___v1187419: { 
+         } } else if (___v9061123 == "Ü"  || ___v9061123 ==   (QB.func_Chr(  154))) {___v3623797: { 
          outStr =  outStr + (QB.func_Chr(  129));
-         } } else if (___v9968987 == "Ñ"  || ___v9968987 ==   (QB.func_Chr(  165))) {___v8648248: { 
+         } } else if (___v9061123 == "Ñ"  || ___v9061123 ==   (QB.func_Chr(  165))) {___v2294313: { 
          outStr =  outStr + (QB.func_Chr(  164));
-         } } else { ___v5598645: { 
+         } } else { ___v9919851: { 
          outStr =  outStr + (QB.func_LCase(  c));
        }  } } 
    } 
@@ -1535,23 +1581,23 @@ var StripAccentsLower = null;
 /* implicit variables: */ 
    var i = 0;  /* INTEGER */ var c = '';  /* STRING */ var outStr = '';  /* STRING */ 
    outStr = "";
-   var ___v2294313 = 0; ___l3623797: for ( i=  1; (1 > 0) ? ( i <= (QB.func_Len(  txt))) : ( i >= (QB.func_Len(  txt)));  i+=1) { if (QB.halted()) { return; } ___v2294313++;   if (___v2294313 % 100 == 0) { await QB.autoLimit(); }
+   var ___v5229358 = 0; ___l506980: for ( i=  1; (1 > 0) ? ( i <= (QB.func_Len(  txt))) : ( i >= (QB.func_Len(  txt)));  i+=1) { if (QB.halted()) { return; } ___v5229358++;   if (___v5229358 % 100 == 0) { await QB.autoLimit(); }
       c = (QB.func_Mid(  txt,    i,    1));
-      ___v506980: { var ___v9919851 =  c; 
-         if (___v9919851 == "á"  || ___v9919851 ==   "Á"  || ___v9919851 ==   (QB.func_Chr(  160))  || ___v9919851 ==   (QB.func_Chr(  181))) {___v5229358: { 
+      ___v5820094: { var ___v985931 =  c; 
+         if (___v985931 == "á"  || ___v985931 ==   "Á"  || ___v985931 ==   (QB.func_Chr(  160))  || ___v985931 ==   (QB.func_Chr(  181))) {___v9380960: { 
          outStr =  outStr + "a";
-         } } else if (___v9919851 == "é"  || ___v9919851 ==   "É"  || ___v9919851 ==   (QB.func_Chr(  130))  || ___v9919851 ==   (QB.func_Chr(  144))) {___v985931: { 
+         } } else if (___v985931 == "é"  || ___v985931 ==   "É"  || ___v985931 ==   (QB.func_Chr(  130))  || ___v985931 ==   (QB.func_Chr(  144))) {___v1383297: { 
          outStr =  outStr + "e";
-         } } else if (___v9919851 == "í"  || ___v9919851 ==   "Í"  || ___v9919851 ==   (QB.func_Chr(  161))  || ___v9919851 ==   (QB.func_Chr(  214))) {___v5820094: { 
+         } } else if (___v985931 == "í"  || ___v985931 ==   "Í"  || ___v985931 ==   (QB.func_Chr(  161))  || ___v985931 ==   (QB.func_Chr(  214))) {___v6696478: { 
          outStr =  outStr + "i";
-         } } else if (___v9919851 == "ó"  || ___v9919851 ==   "Ó"  || ___v9919851 ==   (QB.func_Chr(  162))  || ___v9919851 ==   (QB.func_Chr(  224))) {___v9380960: { 
+         } } else if (___v985931 == "ó"  || ___v985931 ==   "Ó"  || ___v985931 ==   (QB.func_Chr(  162))  || ___v985931 ==   (QB.func_Chr(  224))) {___v8671363: { 
          outStr =  outStr + "o";
-         } } else if (___v9919851 == "ú"  || ___v9919851 ==   "Ú"  || ___v9919851 ==   "ü"  || ___v9919851 ==   "Ü"  || ___v9919851 ==   (QB.func_Chr(  163))  || ___v9919851 ==   (QB.func_Chr(  233))  || ___v9919851 ==   (QB.func_Chr(  129))  || ___v9919851 ==   (QB.func_Chr(  154))) {___v1383297: { 
+         } } else if (___v985931 == "ú"  || ___v985931 ==   "Ú"  || ___v985931 ==   "ü"  || ___v985931 ==   "Ü"  || ___v985931 ==   (QB.func_Chr(  163))  || ___v985931 ==   (QB.func_Chr(  233))  || ___v985931 ==   (QB.func_Chr(  129))  || ___v985931 ==   (QB.func_Chr(  154))) {___v3378422: { 
          outStr =  outStr + "u";
-         } } else if (___v9919851 == "ñ"  || ___v9919851 ==   "Ñ"  || ___v9919851 ==   (QB.func_Chr(  164))  || ___v9919851 ==   (QB.func_Chr(  165))) {___v6696478: { 
+         } } else if (___v985931 == "ñ"  || ___v985931 ==   "Ñ"  || ___v985931 ==   (QB.func_Chr(  164))  || ___v985931 ==   (QB.func_Chr(  165))) {___v4237103: { 
          outStr =  outStr + "n";
-         } } else if (___v9919851 == "¿"  || ___v9919851 ==   "¡"  || ___v9919851 ==   "?"  || ___v9919851 ==   "!"  || ___v9919851 ==   (QB.func_Chr(  168))  || ___v9919851 ==   (QB.func_Chr(  173))) {___v8671363: { 
-         } } else { ___v3378422: { 
+         } } else if (___v985931 == "¿"  || ___v985931 ==   "¡"  || ___v985931 ==   "?"  || ___v985931 ==   "!"  || ___v985931 ==   (QB.func_Chr(  168))  || ___v985931 ==   (QB.func_Chr(  173))) {___v6096486: { 
+         } } else { ___v9087062: { 
          outStr =  outStr + (QB.func_LCase(  c));
        }  } } 
    } 
